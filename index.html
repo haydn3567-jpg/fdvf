@@ -1,0 +1,179 @@
+HTML
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Quest: Grades 6-9</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        #game-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 90%;
+            max-width: 500px;
+        }
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            font-weight: bold;
+            color: #555;
+        }
+        #problem {
+            font-size: 2rem;
+            margin: 1.5rem 0;
+            color: #2c3e50;
+        }
+        input {
+            font-size: 1.2rem;
+            padding: 10px;
+            width: 100px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            text-align: center;
+        }
+        button {
+            font-size: 1.2rem;
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+        button:hover { background-color: #45a049; }
+        #feedback {
+            margin-top: 1rem;
+            height: 1.5rem;
+            font-weight: bold;
+        }
+        .level-up { color: #2ecc71; font-size: 1.2rem; }
+        .error { color: #e74c3c; }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <div class="stats">
+        <span>Level: <span id="level-display">1</span></span>
+        <span>Score: <span id="score-display">0</span></span>
+    </div>
+    <div id="topic-display" style="color: #888; font-size: 0.9rem;">Grade 6: Operations</div>
+    <div id="problem">Loading...</div>
+    
+    <input type="number" id="answer-input" step="any" placeholder="?">
+    <button onclick="checkAnswer()">Submit</button>
+    
+    <div id="feedback"></div>
+</div>
+
+<script>
+    let level = 1;
+    let score = 0;
+    let currentAnswer = 0;
+    const feedbackEl = document.getElementById('feedback');
+    const inputEl = document.getElementById('answer-input');
+
+    const levels = [
+        { name: "Grade 6: Decimals & Order of Operations", min: 1, max: 10 },
+        { name: "Grade 7: Integers & Ratios", min: -15, max: 15 },
+        { name: "Grade 8: Basic Algebra (Solve for x)", min: 1, max: 20 },
+        { name: "Grade 9: Linear Equations & Geometry", min: 1, max: 50 }
+    ];
+
+    function generateProblem() {
+        let a, b, c;
+        let problemText = "";
+        
+        if (level === 1) {
+            a = Math.floor(Math.random() * 12) + 1;
+            b = Math.floor(Math.random() * 12) + 1;
+            let ops = ['+', '-', '*'];
+            let op = ops[Math.floor(Math.random() * ops.length)];
+            problemText = `${a} ${op} ${b}`;
+            currentAnswer = eval(problemText);
+        } 
+        else if (level === 2) {
+            a = Math.floor(Math.random() * 20) - 10;
+            b = Math.floor(Math.random() * 20) - 10;
+            problemText = `(${a}) + (${b})`;
+            currentAnswer = a + b;
+        }
+        else if (level === 3) {
+            a = Math.floor(Math.random() * 5) + 2; // coefficient
+            currentAnswer = Math.floor(Math.random() * 10) + 1; // x
+            b = a * currentAnswer;
+            problemText = `${a}x = ${b}. Find x.`;
+        }
+        else {
+            // Level 4: ax + b = c
+            a = Math.floor(Math.random() * 5) + 2;
+            currentAnswer = Math.floor(Math.random() * 10) + 1;
+            b = Math.floor(Math.random() * 10) + 1;
+            c = (a * currentAnswer) + b;
+            problemText = `${a}x + ${b} = ${c}. Find x.`;
+        }
+
+        document.getElementById('problem').innerText = problemText;
+        document.getElementById('topic-display').innerText = levels[level-1].name;
+    }
+
+    function checkAnswer() {
+        const userAnswer = parseFloat(inputEl.value);
+        
+        if (userAnswer === currentAnswer) {
+            score += 10;
+            feedbackEl.className = "level-up";
+            feedbackEl.innerText = "Correct! +10 pts";
+            
+            // Level up logic every 30 points
+            if (score > 0 && score % 30 === 0 && level < 4) {
+                level++;
+                feedbackEl.innerText = "LEVEL UP! Welcome to " + levels[level-1].name;
+                document.getElementById('level-display').innerText = level;
+            }
+        } else {
+            feedbackEl.className = "error";
+            feedbackEl.innerText = `Try again! The answer was ${currentAnswer}`;
+        }
+
+        document.getElementById('score-display').innerText = score;
+        inputEl.value = "";
+        generateProblem();
+    }
+
+    // Allow "Enter" key to submit
+    inputEl.addEventListener("keyup", function(event) {
+        if (event.key === "Enter") {
+            checkAnswer();
+        }
+    });
+
+    generateProblem();
+</script>
+
+</body>
+</html>
+What's inside this game:
+Level 1 (Grade 6): Focuses on multi-operation arithmetic and basic logic.
+
+Level 2 (Grade 7): Introduces negative integers—the classic "adding a negative" hurdle.
+
+Level 3 (Grade 8): One-step algebraic equations (multiplication).
+
+Level 4 (Grade 9): Two-step equations (ax+b=c), which is the bread and butter of freshman algebra.
+
+Pro-tip: For Grade 9 math, the most common mistake is forgetting to perform the inverse operation to both sides of the equation. If you see +5, you must −5 from both sides first!
